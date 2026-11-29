@@ -93,7 +93,7 @@ Sign-ins also add to existing grants rather than replace them, so the only way t
 
 ## 8. Google's docs contradict themselves on which tools need approval
 
-The [MCP elicitation guide](https://developers.google.com/workspace/guides/mcp-elicitation) says `/mcp/v1self` leaves out tools that always need approval. The same guide also says moving items to the Trash "always requires per-call confirmation". Yet `trash_message`, `trash_thread` and `create_filter` all appear in `/mcp/v1self`'s live `tools/list`. (Documented, tested) On `/mcp/v1`, `trash_message` did prompt (finding 4). We haven't tested what `/mcp/v1self` does with a trash call.
+The [MCP elicitation guide](https://developers.google.com/workspace/guides/mcp-elicitation) says `/mcp/v1self` leaves out tools that always need approval. The same guide also says moving items to the Trash "always requires per-call confirmation". Yet `trash_message`, `trash_thread` and `create_filter` all appear in `/mcp/v1self`'s live `tools/list`. (Documented, tested) On `/mcp/v1`, `trash_message` did prompt (finding 4). On `/mcp/v1self`, a direct `trash_message` call was refused with "This action requires user confirmation, which this client does not support", and the message wasn't trashed. (Tested) So the confirmation can't be skipped by choosing the endpoint; `/mcp/v1self` just lists tools it will always refuse.
 
 ## 9. gwscli's output is hard for scripts to rely on
 
@@ -112,12 +112,16 @@ In OpenClaw 2026.11.10, the built-in MCP client for configured `mcp.servers` dec
 
 [openclaw/openclaw#205466](https://github.com/openclaw/openclaw/issues/205466) reports the consequence with Google's servers: Gmail content is withheld and Calendar writes are refused. (Reported)
 
+Our own test suggests the withholding isn't only about that capability. On the test account, `search_threads` returned one of three threads and withheld two with the reason `DATA_PROTECTION_POLICY`. The result was the same on `/mcp/v1self` with no capabilities, on `/mcp/v1` with none, and on `/mcp/v1` with form elicitation declared. (Tested) We don't know why those two were withheld. The one returned was a message the account had sent to itself. (Guess: the withheld ones are Google's own account mail, such as sign-in alerts.)
+
 ## 11. Disconnecting fully means undoing three separate things
 
 Removing an agent's access to a Google account involves three independent records:
 
 1. **The Cloud project.** Deleting it starts a 30-day pending deletion.
 2. **The OAuth client.** Deleting it stops the client working. It can be restored for about 30 days. ([Manage OAuth clients](https://support.google.com/cloud/answer/15549257))
-3. **The account's connection to the app,** at [myaccount.google.com/connections](https://myaccount.google.com/connections). Removing it revokes that account's tokens for the app.
+3. **The account's grant to the project,** listed once per project at [myaccount.google.com/connections](https://myaccount.google.com/connections). Removing it revokes that account's tokens for every client in the project.
 
 Deleting the project and the client left the connection listed on the account; it had to be removed separately. (Tested) Removing the connection doesn't delete the client or the project either. The local copy of the token, in gwscli's or gog's own store, is a fourth thing to remove. How to do all four is in [disconnect.md](disconnect.md).
+
+**The grant is per project, not per client.** With two clients from one project signed in, revoking client A's token (`gwscli auth logout`) made client B's next refresh fail with `invalid_grant`, "Token has been expired or revoked". Deleting client A in the Console instead, without revoking, left client B working. (Tested) So one client per machine lets you cut off a machine by deleting its client. But signing out on any one machine with a tool that revokes, such as gwscli, signs out every machine in that project.

@@ -14,7 +14,7 @@
 | Marker | Definition |
 |---|---|
 | `/mcp/v1self` | Has a candidate Google-hosted MCP tool advertised on **both `/mcp/v1self` and `/mcp/v1`** (**verified** via live `tools/list`). Does not *always* require approval forms under default policy, though specific target resources or Workspace admin policies can still trigger elicitation (<https://developers.google.com/workspace/guides/mcp-elicitation#endpoints>, **documented**). |
-| `needs Google's approval forms` | Candidate Google-hosted MCP tool is advertised **only on `/mcp/v1`** and omitted from `/mcp/v1self` (**verified** via live `tools/list` diff), because default policy always requires MCP form elicitation (`elicitation/create`). |
+| `needs Google's approval forms` | Candidate Google-hosted MCP tool is advertised **only on `/mcp/v1`** and omitted from `/mcp/v1self` (**verified** via live `tools/list` diff), because default policy always requires MCP form elicitation (`elicitation/create`). Also used for three tools that `/mcp/v1self` lists but refuses: Gmail `trash_message` (**verified** 2026-11-28: `isError`, "This action requires user confirmation, which this client does not support"), and `trash_thread`, `create_filter` and Drive `trash_file`, which the elicitation guide says always need confirmation (**documented**, not called). |
 | `/mcp/v1` | Candidate tool is on `/mcp/v1` where the server provides **no `/mcp/v1self` endpoint** (`https://people.googleapis.com/mcp/v1` returns `200` on `/mcp/v1` and `404` on `/mcp/v1self`, **verified**). |
 | `no equivalent` | No official Google-hosted Workspace MCP tool covers the command (unmapped Workspace REST feature, non-Workspace Google/third-party API, or local CLI/auth/config utility). |
 
@@ -30,8 +30,8 @@
 
 ## 2. Aggregate Summary Across All 634 Leaf Commands
 
-- **`/mcp/v1self`:** **257 have a candidate tool** (**18** commands tested live; **165** schema-checked; **50** tool-listed; **24** inferred pending live `read_doc`/`read_presentation` fixture checks).
-- **`needs Google's approval forms` (`/mcp/v1`-only):** **13 have a candidate tool** (**2** commands — `send` and `gmail send` — tested live: self-addressed `send_message` on `/mcp/v1` ran with **no elicitation** [**verified**], whereas external recipients elicit approval [**documented** at <https://developers.google.com/workspace/guides/mcp-elicitation#when-approvals-are-requested>]).
+- **`/mcp/v1self`:** **254 have a candidate tool** (**17** commands tested live; **165** schema-checked; **48** tool-listed; **24** inferred pending live `read_doc`/`read_presentation` fixture checks).
+- **`needs Google's approval forms`:** **16 have a candidate tool**: 13 whose tool is listed only on `/mcp/v1`, plus `gmail trash`, `gmail settings filters create` and `drive delete`, whose tools `/mcp/v1self` lists but refuses (see the legend). **3** tested live: `send` and `gmail send` (self-addressed `send_message` on `/mcp/v1` ran with **no elicitation** [**verified**], whereas external recipients elicit approval [**documented** at <https://developers.google.com/workspace/guides/mcp-elicitation#when-approvals-are-requested>]), and `gmail trash` (elicited on `/mcp/v1`, refused on `/mcp/v1self` [**verified**]).
 - **`/mcp/v1` (`people.googleapis.com`, no `/mcp/v1self`):** **8 have a candidate tool** (**1** tested live: `contacts search` -> `people.search_contacts`).
 - **`no equivalent`:** **356** commands have no hosted Workspace MCP equivalent.
 - **Evidence breakdown across all 634 rows:** `called live`: **23** | `schema checked`: **270** | `tool listed`: **317** | `inferred`: **24**.
@@ -54,9 +54,9 @@
 | `contacts` | 17 | 0 | 0 | 3 | 14 |
 | `docs` | 72 | 69 | 0 | 0 | 3 |
 | `download` | 1 | 1 | 0 | 0 | 0 |
-| `drive` | 47 | 18 | 2 | 0 | 27 |
+| `drive` | 47 | 17 | 3 | 0 | 27 |
 | `forms` | 17 | 0 | 0 | 0 | 17 |
-| `gmail` | 72 | 29 | 6 | 0 | 37 |
+| `gmail` | 72 | 27 | 8 | 0 | 37 |
 | `groups` | 2 | 0 | 0 | 0 | 2 |
 | `keep` | 6 | 0 | 0 | 0 | 6 |
 | `login` | 1 | 0 | 0 | 0 | 1 |
@@ -151,7 +151,7 @@
 | `gog gmail settings delegates get` (aliases: `info`, `show`) | `no equivalent` | — | `tool listed` | No delegates tool in `gmailmcp` `tools/list`. |
 | `gog gmail settings delegates list` (aliases: `ls`) | `no equivalent` | — | `tool listed` | No delegates tool in `gmailmcp` `tools/list`. |
 | `gog gmail settings delegates remove` (aliases: `del`, `delete`, `rm`) | `no equivalent` | — | `tool listed` | No delegates tool in `gmailmcp` `tools/list`. |
-| `gog gmail settings filters create` (aliases: `add`, `new`) | `/mcp/v1self` | gmailmcp: `create_filter` | `tool listed` | Listed on both `/mcp/v1` and `/mcp/v1self` (requires `gmail.settings.basic`), **but** `mcp-elicitation#admin-policies` documents that creating a Gmail filter still requires confirmation once per call! |
+| `gog gmail settings filters create` (aliases: `add`, `new`) | `needs Google's approval forms` | gmailmcp: `create_filter` | `tool listed` | Listed on both `/mcp/v1` and `/mcp/v1self` (requires `gmail.settings.basic`), **but** `mcp-elicitation#admin-policies` documents that creating a Gmail filter requires confirmation once per call, so `/mcp/v1self` is expected to refuse it as it refuses `trash_message` (**documented**, not called). |
 | `gog gmail settings filters delete` (aliases: `del`, `remove`, `rm`) | `no equivalent` | — | `tool listed` | No `delete_filter` tool in `gmailmcp` `tools/list`. |
 | `gog gmail settings filters export` | `/mcp/v1self` | gmailmcp: `list_filters` (+ local XML serializer) | `called live` | `list_filters` called live; XML rendering is local. |
 | `gog gmail settings filters get` (aliases: `info`, `show`) | `/mcp/v1self` | gmailmcp: `list_filters` (+ client-side ID filter) | `called live` | `list_filters` called live. |
@@ -181,7 +181,7 @@
 | `gog gmail track opens` | `no equivalent` | — | `schema checked` | Cloudflare Worker tracking query (non-Google). |
 | `gog gmail track setup` | `no equivalent` | — | `schema checked` | Cloudflare Worker deployment (non-Google). |
 | `gog gmail track status` | `no equivalent` | — | `schema checked` | Local tracking config status. |
-| `gog gmail trash` | `/mcp/v1self` | gmailmcp: `trash_message` / `trash_thread` | `called live` | `trash_message` called live via `gwscli` (`/mcp/v1`): elicited `[ALLOW_ONCE, DENY_ONCE]` even on a self-sent message (**verified**); listed on `/mcp/v1self` too, where behavior without elicitation capability remains tracked in `docs/tracking.md` #9. |
+| `gog gmail trash` | `needs Google's approval forms` | gmailmcp: `trash_message` / `trash_thread` | `called live` | `trash_message` called live via `gwscli` (`/mcp/v1`): elicited `[ALLOW_ONCE, DENY_ONCE]` even on a self-sent message (**verified**). Listed on `/mcp/v1self` too, but a direct call there returned `isError`: "This action requires user confirmation, which this client does not support" (**verified** 2026-11-28; message not trashed). |
 | `gog gmail unread` (aliases: `mark-unread`) | `/mcp/v1self` | gmailmcp: `label_message` | `tool listed` | Adds `UNREAD` label. |
 | `gog gmail url` | `no equivalent` | — | `schema checked` | Offline local URL formatter. |
 
@@ -209,7 +209,7 @@
 | `gog drive comments resolve` | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment resolve tool. |
 | `gog drive comments update` (aliases: `edit`, `set`) | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment update tool. |
 | `gog drive copy` | `/mcp/v1self` | drivemcp: `copy_file` | `tool listed` | Candidate 1:1 tool. |
-| `gog drive delete` (aliases: `del`, `rm`) | `/mcp/v1self` | drivemcp: `trash_file` | `tool listed` | Covers move-to-trash (`--permanent` hard delete has no MCP tool; shared files may elicit approval). |
+| `gog drive delete` (aliases: `del`, `rm`) | `needs Google's approval forms` | drivemcp: `trash_file` | `tool listed` | Covers move-to-trash (`--permanent` hard delete has no MCP tool). Listed on `/mcp/v1self`, but the elicitation guide says moving items to the trash always requires per-call confirmation, so `/mcp/v1self` is expected to refuse it as Gmail's does (**documented**, not called). |
 | `gog drive download` | `/mcp/v1self` | drivemcp: `download_file_content` | `schema checked` | Schema checked: supports blob base64 download and Workspace `--exportMimeType`. |
 | `gog drive drives` | `needs Google's approval forms` | drivemcp: `list_shared_drives` (`/mcp/v1` only) | `tool listed` | Present on `/mcp/v1`, omitted from `/mcp/v1self`. |
 | `gog drive du` | `/mcp/v1self` | drivemcp: `search_files` | `called live` | `search_files` called live; folder size sum computed client-side. |

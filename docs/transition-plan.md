@@ -19,9 +19,9 @@ Add `gog auth setup --personal`, which opens Google's Personal mode page and sto
 
 Coverage first ([command map](gog-command-map.md)): 278 of gog's 634 commands have a candidate tool on Google's MCP servers, made up of:
 
-- 257 on `/mcp/v1self`
+- 254 on `/mcp/v1self`
 - 8 on People's `/mcp/v1`
-- 13 only on `/mcp/v1`, behind Google's approval prompts
+- 16 behind Google's approval prompts: 13 listed only on `/mcp/v1`, and 3 that `/mcp/v1self` lists but refuses (Gmail trash and filter creation, Drive trash)
 
 The other 356 have no equivalent. For an agent, they would have to be refused.
 
