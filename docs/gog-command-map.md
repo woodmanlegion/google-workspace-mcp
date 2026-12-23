@@ -1,8 +1,9 @@
 # Complete `gog` (`v0.48.1`) → Google Hosted MCP Command Map
 
-**Date:** 2026-11-28
+**Date:** 2026-11-28, updated 2026-12-23
 **Source Tree Walked:** `gog schema --json` (`gog` `v0.48.1`, commit `44364d31`) — **634 canonical leaf commands** across all top-level groups and shortcuts (**verified**).
 **Target Endpoints Probed:** Live unauthenticated JSON-RPC `tools/list` against both `/mcp/v1` and `/mcp/v1self` on all 11 Google Workspace MCP hosts + `gwscli <service> <tool> --help` and `--schema` inspection + live authenticated calls on a consumer test account (**verified** 2026-11-28).
+**Update, 2026-12-23 (00:48 UTC):** `tools/list` re-run without a sign-in on both endpoints of the same 11 hosts, and only the affected rows changed. The `gog` command list is still `v0.48.1`, and no tool was called live again (**verified**). Dates for new tools come from Google's [release notes](https://developers.google.com/workspace/release-notes) (**documented**).
 
 > **Disambiguation:** `gog mcp` is `gogcli`'s existing *local* stdio MCP server that shells out to `gog`'s REST-backed subcommands. Every MCP reference in the mapping below refers strictly to **Google's hosted remote Workspace MCP servers** (`https://*mcp.googleapis.com/mcp/v1` and `/mcp/v1self`, plus `https://people.googleapis.com/mcp/v1`).
 
@@ -30,11 +31,12 @@
 
 ## 2. Aggregate Summary Across All 634 Leaf Commands
 
-- **`/mcp/v1self`:** **254 have a candidate tool** (**17** commands tested live; **165** schema-checked; **48** tool-listed; **24** inferred pending live `read_doc`/`read_presentation` fixture checks).
-- **`needs Google's approval forms`:** **16 have a candidate tool**: 13 whose tool is listed only on `/mcp/v1`, plus `gmail trash`, `gmail settings filters create` and `drive delete`, whose tools `/mcp/v1self` lists but refuses (see the legend). **3** tested live: `send` and `gmail send` (self-addressed `send_message` on `/mcp/v1` ran with **no elicitation** [**verified**], whereas external recipients elicit approval [**documented** at <https://developers.google.com/workspace/guides/mcp-elicitation#when-approvals-are-requested>]), and `gmail trash` (elicited on `/mcp/v1`, refused on `/mcp/v1self` [**verified**]).
+- **`/mcp/v1self`:** **255 have a candidate tool** (**17** commands tested live; **166** schema-checked; **48** tool-listed; **24** inferred pending live `read_doc`/`read_presentation` fixture checks).
+- **`needs Google's approval forms`:** **25 have a candidate tool**: 22 whose tool is listed only on `/mcp/v1`, plus `gmail trash`, `gmail settings filters create` and `drive delete`, whose tools `/mcp/v1self` lists but refuses (see the legend). **3** tested live: `send` and `gmail send` (self-addressed `send_message` on `/mcp/v1` ran with **no elicitation** [**verified**], whereas external recipients elicit approval [**documented** at <https://developers.google.com/workspace/guides/mcp-elicitation#when-approvals-are-requested>]), and `gmail trash` (elicited on `/mcp/v1`, refused on `/mcp/v1self` [**verified**]).
 - **`/mcp/v1` (`people.googleapis.com`, no `/mcp/v1self`):** **8 have a candidate tool** (**1** tested live: `contacts search` -> `people.search_contacts`).
-- **`no equivalent`:** **356** commands have no hosted Workspace MCP equivalent.
-- **Evidence breakdown across all 634 rows:** `called live`: **23** | `schema checked`: **270** | `tool listed`: **317** | `inferred`: **24**.
+- **`no equivalent`:** **346** commands have no hosted Workspace MCP equivalent.
+- **Evidence breakdown across all 634 rows:** `called live`: **23** | `schema checked`: **276** | `tool listed`: **311** | `inferred`: **24**.
+- **Changed since 28 Nov:** 11 commands gained a candidate tool and 1 (`docs comments delete`) lost its tool. The new mappings are schema-checked, not called live.
 
 | Command Group | Total Leaves | `/mcp/v1self` (Candidate) | `needs Google's approval forms` | `/mcp/v1` | `no equivalent` |
 |---|---:|---:|---:|---:|---:|
@@ -47,14 +49,14 @@
 | `backup` | 7 | 0 | 0 | 0 | 7 |
 | `batch` | 6 | 0 | 0 | 0 | 6 |
 | `calendar` | 30 | 12 | 1 | 1 | 16 |
-| `chat` | 13 | 6 | 2 | 0 | 5 |
+| `chat` | 13 | 6 | 5 | 0 | 2 |
 | `classroom` | 59 | 0 | 0 | 0 | 59 |
 | `completion` | 1 | 0 | 0 | 0 | 1 |
 | `config` | 9 | 0 | 0 | 0 | 9 |
 | `contacts` | 17 | 0 | 0 | 3 | 14 |
-| `docs` | 72 | 69 | 0 | 0 | 3 |
+| `docs` | 72 | 68 | 2 | 0 | 2 |
 | `download` | 1 | 1 | 0 | 0 | 0 |
-| `drive` | 47 | 17 | 3 | 0 | 27 |
+| `drive` | 47 | 18 | 7 | 0 | 22 |
 | `forms` | 17 | 0 | 0 | 0 | 17 |
 | `gmail` | 72 | 27 | 8 | 0 | 37 |
 | `groups` | 2 | 0 | 0 | 0 | 2 |
@@ -77,7 +79,7 @@
 | `sites` | 4 | 0 | 0 | 0 | 4 |
 | `slides` | 47 | 46 | 0 | 0 | 1 |
 | `status` | 1 | 0 | 0 | 0 | 1 |
-| `tasks` | 11 | 7 | 1 | 0 | 3 |
+| `tasks` | 11 | 8 | 1 | 0 | 2 |
 | `time` | 1 | 0 | 0 | 0 | 1 |
 | `update` | 1 | 0 | 0 | 0 | 1 |
 | `upload` | 1 | 1 | 0 | 0 | 0 |
@@ -88,21 +90,23 @@
 
 ---
 
-## 3. Live Google Hosted MCP Server Tool Diff (`/mcp/v1` vs `/mcp/v1self`, Verified 2026-11-28)
+## 3. Live Google Hosted MCP Server Tool Diff (`/mcp/v1` vs `/mcp/v1self`, Verified 2026-12-23)
 
 | Server | `/mcp/v1` Count | `/mcp/v1self` Count | Tools Present **Only** on `/mcp/v1` (Always Approval-Gated) |
 |---|---:|---:|---|
 | `gmail` | 30 | 25 | `apply_sensitive_message_label`, `apply_sensitive_thread_label`, `forward`, `reply`, `send_message` |
-| `drive` | 15 | 12 | `list_shared_drives`, `request_access`, `upload_file_revision` |
+| `drive` | 18 | 12 | `add_comment_reply`, `list_shared_drives`, `request_access`, `resolve_comment_thread`, `share_file`, `upload_file_revision` |
 | `calendar` | 9 | 8 | `delete_event` |
 | `docs` | 2 | 2 | *(none)* |
 | `sheets` | 9 | 9 | *(none)* |
 | `slides` | 4 | 4 | *(none)* |
-| `chat` | 9 | 8 | `send_message` |
-| `tasks` | 9 | 8 | `delete_task` |
+| `chat` | 14 | 8 | `add_membership`, `add_reaction`, `create_conversation`, `remove_membership`, `send_message`, `update_membership` |
+| `tasks` | 12 | 11 | `delete_task` |
 | `people` | 3 | HTTP_404 | *(none)* |
 | `classroom` | 0 | HTTP_404 | *(none)* |
 | `workspacemcp` | 1 | 1 | *(none)* |
+
+Since 28 Nov: Drive 15 to 18, Chat 9 to 14 and Tasks 9 to 12 on `/mcp/v1`; Tasks 8 to 11 on `/mcp/v1self`. No tool was removed, but `update_doc` lost its comment-delete requests.
 
 ---
 
@@ -192,21 +196,21 @@
 | `gog drive activity query` (aliases: `list`, `ls`) | `no equivalent` | — | `tool listed` | Drive Activity API v2 has no hosted Workspace MCP server. |
 | `gog drive audit sharing` (aliases: `external`, `permissions`, `perms`, `public`) | `/mcp/v1self` | drivemcp: `search_files` + `get_file_permissions` | `tool listed` | Read-only composite audit (1 MCP call per file inspected). |
 | `gog drive audit user` | `/mcp/v1self` | drivemcp: `search_files` + `get_file_permissions` | `tool listed` | Read-only composite audit. |
-| `gog drive bulk remove-public` | `no equivalent` | — | `tool listed` | `drivemcp` omits all permission/sharing write/delete tools. |
-| `gog drive bulk update-role` | `no equivalent` | — | `tool listed` | `drivemcp` omits all permission/sharing write tools. |
+| `gog drive bulk remove-public` | `no equivalent` | — | `tool listed` | `drivemcp` has no permission-removal tool (2026-12-23). |
+| `gog drive bulk update-role` | `no equivalent` | — | `tool listed` | `share_file` can raise a role one file at a time but can't lower one, so it doesn't cover this command (2026-12-23). |
 | `gog drive changes list` (aliases: `ls`) | `no equivalent` | — | `tool listed` | No `changes.*` tool in `drivemcp` `tools/list`. |
 | `gog drive changes poll` | `no equivalent` | — | `tool listed` | No `changes.*` tool in `drivemcp` `tools/list`. |
 | `gog drive changes serve` | `no equivalent` | — | `tool listed` | No `changes.watch` tool in `drivemcp` `tools/list`. |
 | `gog drive changes start-token` (aliases: `token`) | `no equivalent` | — | `tool listed` | No `changes.getStartPageToken` tool in `drivemcp` `tools/list`. |
 | `gog drive changes stop` | `no equivalent` | — | `tool listed` | No `channels.stop` tool in `drivemcp` `tools/list`. |
 | `gog drive changes watch` | `no equivalent` | — | `tool listed` | No `changes.watch` tool in `drivemcp` `tools/list`. |
-| `gog drive comments create` (aliases: `add`, `new`) | `no equivalent` | — | `schema checked` | No comment write tool on `drivemcp` (only Docs/Sheets/Slides `batchUpdate` support native doc comments). |
+| `gog drive comments create` (aliases: `add`, `new`) | `no equivalent` | — | `schema checked` | `drivemcp` can reply to a thread but not start one (Docs/Sheets/Slides comments go through their own update tools) (2026-12-23). |
 | `gog drive comments delete` (aliases: `del`, `remove`, `rm`) | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment delete tool. |
 | `gog drive comments get` (aliases: `info`, `show`) | `no equivalent` | — | `schema checked` | `read_file_content --includeComments` returns `commentThreads` only on Docs/Sheets/Slides, returning `commentsNotSupported: true` on generic Drive files (PDFs, images, etc.). |
 | `gog drive comments list` (aliases: `ls`) | `no equivalent` | — | `schema checked` | `read_file_content --includeComments` supports Docs, Slides, and Sheets only—not arbitrary Drive files. |
-| `gog drive comments reopen` | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment mutation tool. |
-| `gog drive comments reply` (aliases: `respond`) | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment reply tool. |
-| `gog drive comments resolve` | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment resolve tool. |
+| `gog drive comments reopen` | `needs Google's approval forms` | drivemcp: `resolve_comment_thread` (`REOPEN`, `/mcp/v1` only) | `schema checked` | Added by Google 2026-12-04. No message field; gog's `--message` needs a separate `add_comment_reply` (2026-12-23). |
+| `gog drive comments reply` (aliases: `respond`) | `needs Google's approval forms` | drivemcp: `add_comment_reply` (`/mcp/v1` only) | `schema checked` | Added by Google 2026-12-04. Same inputs: file, comment and plain-text reply (2026-12-23). |
+| `gog drive comments resolve` | `needs Google's approval forms` | drivemcp: `resolve_comment_thread` (`RESOLVE`, `/mcp/v1` only) | `schema checked` | Added by Google 2026-12-04. No message field; gog's `--message` needs a separate `add_comment_reply` (2026-12-23). |
 | `gog drive comments update` (aliases: `edit`, `set`) | `no equivalent` | — | `schema checked` | No generic `drivemcp` comment update tool. |
 | `gog drive copy` | `/mcp/v1self` | drivemcp: `copy_file` | `tool listed` | Candidate 1:1 tool. |
 | `gog drive delete` (aliases: `del`, `rm`) | `needs Google's approval forms` | drivemcp: `trash_file` | `tool listed` | Covers move-to-trash (`--permanent` hard delete has no MCP tool). Listed on `/mcp/v1self`, but the elicitation guide says moving items to the trash always requires per-call confirmation, so `/mcp/v1self` is expected to refuse it as Gmail's does (**documented**, not called). |
@@ -215,9 +219,9 @@
 | `gog drive du` | `/mcp/v1self` | drivemcp: `search_files` | `called live` | `search_files` called live; folder size sum computed client-side. |
 | `gog drive get` | `/mcp/v1self` | drivemcp: `get_file_metadata` | `tool listed` | Candidate 1:1 tool. |
 | `gog drive inventory` | `/mcp/v1self` | drivemcp: `search_files` | `called live` | `search_files` called live; client-side pagination. |
-| `gog drive labels file apply` | `no equivalent` | — | `tool listed` | Drive Labels API has no hosted Workspace MCP tool. |
-| `gog drive labels file list` (aliases: `ls`) | `no equivalent` | — | `tool listed` | Drive Labels API has no hosted Workspace MCP tool. |
-| `gog drive labels file remove` (aliases: `rm`) | `no equivalent` | — | `tool listed` | Drive Labels API has no hosted Workspace MCP tool. |
+| `gog drive labels file apply` | `no equivalent` | — | `tool listed` | `update_file` has no label input (2026-12-23). |
+| `gog drive labels file list` (aliases: `ls`) | `/mcp/v1self` | drivemcp: `get_file_metadata` (`labels` output) | `schema checked` | Google added label output 2026-12-17. No label paging. Applying and removing labels still has no tool (2026-12-23). |
+| `gog drive labels file remove` (aliases: `rm`) | `no equivalent` | — | `tool listed` | `update_file` has no label input (2026-12-23). |
 | `gog drive labels get` (aliases: `info`, `show`) | `no equivalent` | — | `tool listed` | Drive Labels API has no hosted Workspace MCP tool. |
 | `gog drive labels list` (aliases: `ls`) | `no equivalent` | — | `tool listed` | Drive Labels API has no hosted Workspace MCP tool. |
 | `gog drive ls` | `/mcp/v1self` | drivemcp: `search_files` | `called live` | `search_files` called live with structured query. |
@@ -229,11 +233,11 @@
 | `gog drive revisions get` | `/mcp/v1self` | drivemcp: `list_file_revisions` | `tool listed` | Filter `list_file_revisions` client-side by revision ID. |
 | `gog drive revisions list` (aliases: `ls`) | `/mcp/v1self` | drivemcp: `list_file_revisions` | `tool listed` | Candidate 1:1 tool. |
 | `gog drive search` | `/mcp/v1self` | drivemcp: `search_files` | `called live` | Called live (`--query=trashed = false`). |
-| `gog drive share` | `no equivalent` | — | `tool listed` | `drivemcp` excludes permission-creation / sharing tools. |
+| `gog drive share` | `needs Google's approval forms` | drivemcp: `share_file` (`/mcp/v1` only) | `schema checked` | Added by Google 2026-12-04. Covers a user, a group (by email) and `anyoneWithLink`; no domain-wide target (gog's `--to=domain`). It can raise an existing role but not lower it. Not marked destructive, even for public links (2026-12-23). |
 | `gog drive shortcut create` (aliases: `add`, `new`) | `no equivalent` | — | `schema checked` | `create_file` schema omits `shortcutDetails.targetId`. |
 | `gog drive sync push` | `needs Google's approval forms` | drivemcp: `search_files` + `create_file` + `upload_file_revision` (`/mcp/v1` only) | `tool listed` | Updating existing files requires `/mcp/v1`-only `upload_file_revision`. |
 | `gog drive tree` | `/mcp/v1self` | drivemcp: `search_files` | `called live` | `search_files` called live; recursive walk client-side. |
-| `gog drive unshare` | `no equivalent` | — | `tool listed` | `drivemcp` excludes permission-deletion tools. |
+| `gog drive unshare` | `no equivalent` | — | `tool listed` | `drivemcp` has no permission-removal tool; `share_file` only grants or raises (2026-12-23). |
 | `gog drive upload` | `/mcp/v1self` | drivemcp: `create_file` | `schema checked` | Schema checked: `textContent` / `base64Content` on `create_file` (revision overwrite requires `/mcp/v1` `upload_file_revision`). |
 | `gog drive url` | `no equivalent` | — | `schema checked` | Offline local URL formatter. |
 
@@ -282,14 +286,14 @@
 | `gog docs cell-update` (aliases: `update-cell`) | `/mcp/v1self` | docsmcp: `update_doc` (`deleteContentRange`, `insertText`) | `inferred` | Request types verified in `update_doc`; cell index resolution depends on `read_doc`'s untyped `content` object. |
 | `gog docs clear` | `/mcp/v1self` | docsmcp: `update_doc` (`deleteContentRange`) | `inferred` | Request type `deleteContentRange` verified; requires end-index from `read_doc`'s untyped `content` object. |
 | `gog docs comments add` (aliases: `create`, `new`) | `/mcp/v1self` | docsmcp: `update_doc` (`insertComment`) | `schema checked` | Exact request type `insertComment` verified in `update_doc` schema. |
-| `gog docs comments delete` (aliases: `del`, `remove`, `rm`) | `/mcp/v1self` | docsmcp: `update_doc` (`deleteComment`) | `schema checked` | Exact request type `deleteComment` verified in `update_doc` schema. |
+| `gog docs comments delete` (aliases: `del`, `remove`, `rm`) | `no equivalent` | — | `schema checked` | **Lost between 17 and 23 Dec:** Google removed `deleteComment` and `deleteCommentReply` from `update_doc`, and `drivemcp` has no comment delete tool (2026-12-23). |
 | `gog docs comments get` (aliases: `info`, `show`) | `/mcp/v1self` | drivemcp: `read_file_content` (`--includeComments`) | `schema checked` | Schema checked: `read_file_content` returns `commentThreads[]` (`commentId`, `status`, `headPost`, `replies`) for Google Docs. |
 | `gog docs comments list` (aliases: `ls`) | `/mcp/v1self` | drivemcp: `read_file_content` (`--includeComments`) | `schema checked` | Schema checked: `read_file_content` returns `commentThreads[]` for Google Docs. |
 | `gog docs comments locate` | `/mcp/v1self` | drivemcp: `read_file_content` (`--includeComments`) + docsmcp: `read_doc` (`--commentsIncluded`) | `inferred` | `CommentThread` omits UTF-16 index ranges (inlining tags in text instead), and `read_doc`'s `content` schema is untyped. |
 | `gog docs comments poll` | `/mcp/v1self` | drivemcp: `read_file_content` (`--includeComments`) | `schema checked` | Client-side state diff over `commentThreads[]` (`commentId`, `modifiedTime`). |
-| `gog docs comments reopen` | `no equivalent` | — | `schema checked` | Schema checked: `docsmcp` `update_doc` `addCommentReply` omits resolve/reopen action (unlike `sheetsmcp`). |
+| `gog docs comments reopen` | `needs Google's approval forms` | drivemcp: `resolve_comment_thread` (`REOPEN`, `/mcp/v1` only) | `schema checked` | Through Drive, not Docs: `update_doc` still has no resolve or reopen action. No message field (2026-12-23). |
 | `gog docs comments reply` (aliases: `respond`) | `/mcp/v1self` | docsmcp: `update_doc` (`addCommentReply`) | `schema checked` | Exact request type `addCommentReply` verified in `update_doc` schema. |
-| `gog docs comments resolve` | `no equivalent` | — | `schema checked` | Schema checked: `docsmcp` `update_doc` `addCommentReply` omits resolve/reopen action. |
+| `gog docs comments resolve` | `needs Google's approval forms` | drivemcp: `resolve_comment_thread` (`RESOLVE`, `/mcp/v1` only) | `schema checked` | Through Drive, not Docs: `update_doc` still has no resolve or reopen action. No message field (2026-12-23). |
 | `gog docs copy` (aliases: `cp`, `duplicate`) | `/mcp/v1self` | drivemcp: `copy_file` | `tool listed` | Copies Doc via Drive MCP. |
 | `gog docs create` (aliases: `add`, `new`) | `/mcp/v1self` | drivemcp: `create_file` | `schema checked` | Schema checked: `create_file` documents `application/vnd.google-apps.document`. |
 | `gog docs delete` | `/mcp/v1self` | docsmcp: `update_doc` (`deleteContentRange`) | `schema checked` | Exact request type `deleteContentRange` verified in `update_doc` schema. |
@@ -478,15 +482,15 @@
 | `gog` Command | Status | Target Google Hosted MCP Tool & Exact Request Type | Evidence | Notes |
 |---|---|---|---|---|
 | `gog chat dm send` (aliases: `create`, `post`) | `needs Google's approval forms` | chatmcp: `search_conversations` + `send_message` (`/mcp/v1` only) | `schema checked` | `participants` verified in `search_conversations` schema; `send_message` is `/mcp/v1`-only (+ Workspace Chat app). |
-| `gog chat dm space` (aliases: `find`, `setup`) | `/mcp/v1self` | chatmcp: `search_conversations` (`--participants`) | `schema checked` | Schema checked: finds existing 1:1 DM via `participants` (creating a brand-new DM space has no tool). |
+| `gog chat dm space` (aliases: `find`, `setup`) | `/mcp/v1self` | chatmcp: `search_conversations` (`--participants`) | `schema checked` | Schema checked: finds existing 1:1 DM via `participants` (creating a new DM: `create_conversation`, `/mcp/v1` only, added 2026-12-17). |
 | `gog chat messages list` (aliases: `ls`) | `/mcp/v1self` | chatmcp: `list_messages` | `tool listed` | Candidate 1:1 tool (returns Markdown). |
-| `gog chat messages react` | `no equivalent` | — | `tool listed` | No reaction tools in `chatmcp` `tools/list`. |
-| `gog chat messages reactions create` (aliases: `add`) | `no equivalent` | — | `tool listed` | No reaction tools in `chatmcp` `tools/list`. |
-| `gog chat messages reactions delete` (aliases: `remove`, `rm`) | `no equivalent` | — | `tool listed` | No reaction tools in `chatmcp` `tools/list`. |
-| `gog chat messages reactions list` (aliases: `ls`) | `no equivalent` | — | `tool listed` | No reaction tools in `chatmcp` `tools/list`. |
+| `gog chat messages react` | `needs Google's approval forms` | chatmcp: `add_reaction` (`/mcp/v1` only) | `schema checked` | Added by Google 2026-12-17. Takes the full message resource name and a unicode emoji; needs a Workspace Chat app (2026-12-23). |
+| `gog chat messages reactions create` (aliases: `add`) | `needs Google's approval forms` | chatmcp: `add_reaction` (`/mcp/v1` only) | `schema checked` | Added by Google 2026-12-17. Takes the full message resource name and a unicode emoji; needs a Workspace Chat app (2026-12-23). |
+| `gog chat messages reactions delete` (aliases: `remove`, `rm`) | `no equivalent` | — | `tool listed` | `chatmcp` can add a reaction but not remove one (2026-12-23). |
+| `gog chat messages reactions list` (aliases: `ls`) | `no equivalent` | — | `tool listed` | `chatmcp` can add a reaction but not list them (2026-12-23). |
 | `gog chat messages search` (aliases: `find`, `query`) | `/mcp/v1self` | chatmcp: `search_messages` | `tool listed` | Candidate 1:1 tool. |
 | `gog chat messages send` (aliases: `create`, `post`) | `needs Google's approval forms` | chatmcp: `send_message` (`/mcp/v1` only) | `tool listed` | Omitted from `/mcp/v1self`; requires approval forms + Workspace Chat app. |
-| `gog chat spaces create` (aliases: `add`, `new`) | `no equivalent` | — | `tool listed` | No `spaces.create` tool in `chatmcp` `tools/list`. |
+| `gog chat spaces create` (aliases: `add`, `new`) | `needs Google's approval forms` | chatmcp: `create_conversation` (`/mcp/v1` only) | `schema checked` | Added by Google 2026-12-17. `displayName` plus up to 20 `members` (emails; gog also takes `users/...`); needs a Workspace Chat app (2026-12-23). |
 | `gog chat spaces find` (aliases: `query`, `search`) | `/mcp/v1self` | chatmcp: `search_conversations` (`--spaceNameQuery`) | `schema checked` | Schema checked: `spaceNameQuery` on `search_conversations`. |
 | `gog chat spaces list` (aliases: `ls`) | `/mcp/v1self` | chatmcp: `search_conversations` | `schema checked` | Schema checked. |
 | `gog chat threads list` | `/mcp/v1self` | chatmcp: `list_messages` | `inferred` | No standalone thread-list tool; deriving thread IDs from `list_messages` Markdown output is inferred. |
@@ -501,7 +505,7 @@
 | `gog tasks done` (aliases: `complete`) | `/mcp/v1self` | tasksmcp: `complete_task` | `tool listed` | Candidate 1:1 tool. |
 | `gog tasks get` (aliases: `info`, `show`) | `/mcp/v1self` | tasksmcp: `get_task` | `tool listed` | Candidate 1:1 tool. |
 | `gog tasks list` (aliases: `ls`) | `/mcp/v1self` | tasksmcp: `list_tasks` | `tool listed` | Candidate 1:1 tool. |
-| `gog tasks lists create` (aliases: `add`, `new`) | `no equivalent` | — | `tool listed` | No `create_task_list` tool in `tasksmcp` `tools/list`. |
+| `gog tasks lists create` (aliases: `add`, `new`) | `/mcp/v1self` | tasksmcp: `create_task_list` | `schema checked` | Added by Google 2026-12-15; on `/mcp/v1self` too (2026-12-23). |
 | `gog tasks lists list` | `/mcp/v1self` | tasksmcp: `list_task_lists` | `called live` | Called live. |
 | `gog tasks raw` | `no equivalent` | — | `schema checked` | Lossless raw Tasks REST dump; MCP schema is normalized. |
 | `gog tasks undo` (aliases: `uncomplete`, `undone`) | `/mcp/v1self` | tasksmcp: `uncomplete_task` | `tool listed` | Candidate 1:1 tool. |

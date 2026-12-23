@@ -25,7 +25,7 @@ Versions: `gwscli` 1.0.6.1026726559 (linux arm64), `gog` 0.48.1, OpenClaw 2026.1
 | 10 | OpenClaw's built-in MCP client declares no support for Google's approvals by default | Tested, documented, reported |
 | 11 | Disconnecting fully means undoing three separate things | Tested |
 
-The command-by-command coverage for `gog` is in [gog-command-map.md](gog-command-map.md). In short: 278 of gog's 634 commands have a candidate tool on Google's MCP servers, and 356 have no equivalent.
+The command-by-command coverage for `gog` is in [gog-command-map.md](gog-command-map.md). In short: 288 of gog's 634 commands have a candidate tool on Google's MCP servers, and 346 have no equivalent (checked 23 December 2026; it was 278 and 356 on 28 November). The findings below are still from 28 November.
 
 ---
 

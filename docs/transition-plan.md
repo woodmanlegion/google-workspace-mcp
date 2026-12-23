@@ -17,13 +17,13 @@ Add `gog auth setup --personal`, which opens Google's Personal mode page and sto
 
 ## Stage 2, by 1 February: how gog reaches Google for agents
 
-Coverage first ([command map](gog-command-map.md)): 278 of gog's 634 commands have a candidate tool on Google's MCP servers, made up of:
+Coverage first ([command map](gog-command-map.md)): 288 of gog's 634 commands have a candidate tool on Google's MCP servers (23 December 2026), made up of:
 
-- 254 on `/mcp/v1self`
+- 255 on `/mcp/v1self`
 - 8 on People's `/mcp/v1`
-- 16 behind Google's approval prompts: 13 listed only on `/mcp/v1`, and 3 that `/mcp/v1self` lists but refuses (Gmail trash and filter creation, Drive trash)
+- 25 behind Google's approval prompts: 22 listed only on `/mcp/v1`, and 3 that `/mcp/v1self` lists but refuses (Gmail trash and filter creation, Drive trash)
 
-The other 356 have no equivalent. For an agent, they would have to be refused.
+The other 346 have no equivalent. For an agent, they would have to be refused.
 
 | | Option 1: use gwscli | Option 2: MCP transport inside gog | Option 3: the host's own MCP client |
 |---|---|---|---|

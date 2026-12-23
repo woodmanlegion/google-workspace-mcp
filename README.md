@@ -2,7 +2,7 @@
 
 An OpenClaw plugin for Google Workspace that reaches Google only through Google's own MCP servers, the way Google says AI agents must from 1 February 2027.
 
-**Status: aspirational work in progress, at the design stage.** There's no plugin code yet. What is here is the design below and a live survey of Google's MCP servers, Google's CLI and the `gog` client. It was carried out on 28 November 2026, four days after Google made the servers generally available.
+**Status: aspirational work in progress, at the design stage.** There's no plugin code yet. What is here is the design below and a live survey of Google's MCP servers, Google's CLI and the `gog` client. It was carried out on 28 November 2026, four days after Google made the servers generally available. The tool lists and command map were checked again on 23 December 2026.
 
 ## Why this exists
 
@@ -16,7 +16,7 @@ Every agent tool built on the Workspace REST APIs, including the author's own, s
 
 The full results, each marked as tested, documented, reported or a guess, are in [docs/findings.md](docs/findings.md). The short version:
 
-- **Coverage:** 278 of `gog`'s 634 commands have a candidate tool on Google's MCP servers, and 356 have no equivalent ([command map](docs/gog-command-map.md)).
+- **Coverage:** 288 of `gog`'s 634 commands have a candidate tool on Google's MCP servers, and 346 have no equivalent ([command map](docs/gog-command-map.md)). In November it was 278 and 356.
 - **Setup:** Google Cloud's Personal mode gives one person an agent-ready OAuth client from a single page, with no consent-screen work and no 7-day token expiry. It's reached through a link Google publishes, not through the Console menus.
 - **Approvals are the hard part.** Google asks a person to confirm some actions. Google's own CLI relays the question on stdin, and an agent can answer it itself. An agent that can read the stored token can also skip MCP and call REST directly. So "MCP only" holds only if credentials and approvals sit outside the agent's reach.
 - **Undoing access is four separate steps:** the local token, the account's connection to the app, the OAuth client and the project ([docs/disconnect.md](docs/disconnect.md)).
@@ -53,9 +53,9 @@ For each operation an existing REST-based tool performs, one of three things is 
 
 | Verdict | Meaning | Examples |
 |---|---|---|
-| Migrate | An official MCP tool covers it. Swap the transport, keep the behaviour. | Gmail search, read, drafts and filters; sending, replying and forwarding on `/mcp/v1` with approval; Drive files; Calendar events; Docs; Sheets; Slides; Tasks; People read and search |
+| Migrate | An official MCP tool covers it. Swap the transport, keep the behaviour. | Gmail search, read, drafts and filters; sending, replying and forwarding on `/mcp/v1` with approval; Drive files; sharing Drive files on `/mcp/v1` with approval; Calendar events; Docs; Sheets; Slides; Tasks; People read and search |
 | Keep outside MCP | Not covered by the Workspace mandate: not a Google Cloud API, or not Workspace user data. | SMTP send, Maps (API-key based), the OAuth flow itself |
-| No equivalent | Nothing official covers it. Drop it, or meet the need another way. | Blogger, Keep, Drive sharing and permission changes, Gmail attachment downloads and push notifications, contacts writes |
+| No equivalent | Nothing official covers it. Drop it, or meet the need another way. | Blogger, Keep, removing or lowering Drive permissions, Gmail attachment downloads and push notifications, contacts writes |
 
 ## Not in scope
 
